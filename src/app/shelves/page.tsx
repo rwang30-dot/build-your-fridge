@@ -445,7 +445,7 @@ export default function FridgeShelvesPage() {
   }, [rescueEligibleItems]);
 
   return (
-    <div className="tile-wall-bg flex-1 flex flex-col min-h-dvh text-[#5D4232] overflow-hidden">
+    <div className="tile-wall-bg flex-1 flex flex-col h-full min-h-0 text-[#5D4232] overflow-hidden">
       {/* Header */}
       <header className="px-4 pt-4 pb-2 flex items-center justify-between z-20">
         <Link

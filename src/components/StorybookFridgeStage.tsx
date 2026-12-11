@@ -228,7 +228,7 @@ export function StorybookFridgeStage({
   };
 
   return (
-    <div className="relative w-full flex flex-col items-center">
+    <div className="relative w-full h-full flex flex-col items-center justify-end">
       {/* Open / Close Door Toggle Pill */}
       <button
         type="button"
@@ -238,7 +238,7 @@ export function StorybookFridgeStage({
         {dressUp.doorOpen ? "Close Door" : "Peek Inside"}
       </button>
 
-      <div className="relative w-full max-w-[380px] aspect-[230/274] select-none">
+      <div className="relative h-full max-h-[430px] max-w-[94%] aspect-[230/274] select-none">
         {/* SVG Storybook Fridge + Tabletop + Top Decorations */}
         <svg
           viewBox={dressUp.doorOpen ? "56 2 268 278" : "50 2 230 278"}

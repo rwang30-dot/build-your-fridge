@@ -3,7 +3,7 @@ import { WelcomeFridgeIllustration } from "@/components/WelcomeFridgeIllustratio
 
 export default function WelcomePage() {
   return (
-    <main className="tile-wall-bg flex-1 flex flex-col justify-between min-h-dvh overflow-hidden text-[#3E4F3D]">
+    <main className="tile-wall-bg flex-1 flex flex-col justify-between h-full min-h-0 overflow-hidden text-[#3E4F3D]">
       {/* Header: Large Hand-Brushed Green Headline + Handwritten Oval Tag */}
       <header className="px-4 pt-6 pb-0 text-center flex flex-col items-center z-10">
         <h1 className="font-hand-brush text-[68px] leading-[0.88] tracking-[0.01em] text-[#4CD462] font-normal">

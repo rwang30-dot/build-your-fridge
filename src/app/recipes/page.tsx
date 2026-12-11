@@ -95,7 +95,7 @@ export default function GeneratedRecipesPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-dvh bg-[#FBF8F1] text-[#1B2B22] font-sans overflow-hidden">
+    <div className="flex-1 flex flex-col h-full min-h-0 bg-[#FBF8F1] text-[#1B2B22] font-sans overflow-hidden">
       {/* Minimal Cookbook Header */}
       <header className="px-5 pt-4 pb-2 flex items-center justify-between">
         <Link

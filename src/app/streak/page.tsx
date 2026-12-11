@@ -96,7 +96,7 @@ export default function FreshStreakPage() {
   };
 
   return (
-    <div className="tile-wall-bg flex-1 flex flex-col min-h-dvh text-[#1B2B22] font-sans relative overflow-hidden">
+    <div className="tile-wall-bg flex-1 flex flex-col h-full min-h-0 text-[#1B2B22] font-sans relative overflow-hidden">
       {/* Top Bar */}
       <header className="px-5 pt-4 pb-1 flex items-center justify-between">
         <Link
