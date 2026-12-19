@@ -213,59 +213,34 @@ export default function ShelfLifePage() {
         </Link>
 
         <div className="text-center">
-          <h1 className="font-hand-brush text-[34px] leading-none text-[#4CD462]">
+          <h1 className="font-display text-2xl font-bold leading-none text-[#249A47]">
             Shelf Life
           </h1>
-          <p className="font-hand-pen text-[16px] leading-none text-[#7E6857] mt-0.5">
-            auto-estimated &amp; manual expiry
+          <p className="text-xs font-semibold text-[#7E6857] mt-1">
+            Auto-estimated &amp; editable expiry
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleAutoResetAll}
-          className="h-9 px-3 rounded-full bg-[#FFFDF7] border-[1.5px] border-[#DFC1AA] text-xs font-bold text-[#359E47] hover:border-[#4CD462]"
+          className="h-8 px-3 rounded-full bg-white text-xs font-bold text-[#249A47]"
         >
           Re-Estimate
         </button>
       </header>
 
-      {/* Summary Strip */}
-      <div className="px-4 pb-2.5 grid grid-cols-3 gap-2 z-10">
-        <div className="rounded-2xl bg-[#FFFDF7]/95 border border-[#DFC1AA] px-3 py-2">
-          <p className="text-xs font-bold text-[#7E6857]">Items</p>
-          <p className="text-lg font-extrabold text-[#5D4232]">{entries.length}</p>
-        </div>
-        <div className="rounded-2xl bg-[#EBF9ED] border border-[#B3E8BC] px-3 py-2">
-          <p className="text-xs font-bold text-[#359E47]">Auto-Set</p>
-          <p className="text-lg font-extrabold text-[#2B7C3A]">{autoCount}</p>
-        </div>
-        <div
-          className={`rounded-2xl border px-3 py-2 ${
-            unknownCount > 0
-              ? "bg-[#FFF1EB] border-[#F6B4A6]"
-              : "bg-[#FFFDF7]/95 border-[#DFC1AA]"
-          }`}
-        >
-          <p
-            className={`text-xs font-bold ${
-              unknownCount > 0 ? "text-[#D93C27]" : "text-[#7E6857]"
-            }`}
-          >
-            Need Input
-          </p>
-          <p
-            className={`text-lg font-extrabold ${
-              unknownCount > 0 ? "text-[#D93C27]" : "text-[#5D4232]"
-            }`}
-          >
-            {unknownCount}
-          </p>
-        </div>
+      {/* Clean Minimal Summary Strip */}
+      <div className="px-5 pb-2.5 flex items-center justify-between text-xs font-bold text-[#5C6B62] z-10">
+        <span>{entries.length} items</span>
+        <span className="text-[#249A47]">{autoCount} auto-set</span>
+        <span className={unknownCount > 0 ? "text-[#D93C27]" : "text-[#5C6B62]"}>
+          {unknownCount} need input
+        </span>
       </div>
 
-      {/* Main Cream Tabletop Container */}
-      <section className="flex-1 min-h-0 rounded-t-[28px] bg-[#FCF9F1] border-t-2 border-[#DFC1AA] px-4 pt-4 pb-5 flex flex-col gap-3 z-20">
+      {/* Main Airy Cream Container */}
+      <section className="flex-1 min-h-0 rounded-t-[30px] bg-[#FCF9F1] px-4 pt-3.5 pb-3 flex flex-col gap-3 z-20">
         {savedBanner && (
           <div className="rounded-2xl bg-[#EBF9ED] border border-[#4CD462] px-3.5 py-2.5 flex items-center justify-between animate-pop">
             <div className="flex items-center gap-2 text-xs font-bold text-[#2B7C3A]">
@@ -310,19 +285,27 @@ export default function ShelfLifePage() {
               return (
                 <div
                   key={entry.id}
-                  className={`rounded-2xl bg-white border-2 p-3 transition-colors ${
-                    needsInput ? "border-[#F4A194]" : "border-[#EAD9CA]"
+                  className={`rounded-3xl bg-white p-3 transition-colors ${
+                    needsInput ? "ring-2 ring-[#F4A194]" : ""
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-[#FFF7DF] flex items-center justify-center shrink-0">
+                    <div className="w-16 h-16 rounded-2xl bg-[#FFF7DF]/80 flex items-center justify-center shrink-0">
                       {entry.kind === "custom" ? (
-                        <span className="text-xs font-extrabold text-[#EE4330]">Item</span>
+                        <span className="text-xs font-extrabold text-[#F04E3E]">Item</span>
                       ) : (
                         <FoodCharacter
                           kind={entry.kind}
-                          mood={entry.daysLeft !== null && entry.daysLeft <= 2 ? "pout" : "happy"}
-                          className="w-10 h-10"
+                          mood={
+                            entry.daysLeft === null
+                              ? "surprised"
+                              : entry.daysLeft <= 1
+                              ? "sad"
+                              : entry.daysLeft <= 3
+                              ? "worried"
+                              : "happy"
+                          }
+                          className="w-15 h-15"
                         />
                       )}
                     </div>

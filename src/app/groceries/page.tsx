@@ -148,11 +148,11 @@ export default function MyGroceriesPage() {
         </Link>
 
         <div className="text-center">
-          <h1 className="font-hand-brush text-[34px] leading-none text-[#EE4330]">
+          <h1 className="font-display text-2xl font-bold leading-none text-[#F04E3E]">
             My Basket
           </h1>
-          <p className="font-hand-pen text-[16px] leading-none text-[#7E6857] mt-0.5">
-            put fresh veggies in the red basket
+          <p className="text-xs font-semibold text-[#7E6857] mt-1">
+            Put fresh picks in your basket
           </p>
         </div>
 
@@ -162,7 +162,7 @@ export default function MyGroceriesPage() {
             setItems([]);
             setTappedNote("Basket cleared");
           }}
-          className="h-9 px-3 rounded-full bg-[#FFFDF7] border-[1.5px] border-[#DFC1AA] text-xs font-bold text-[#7E6857] hover:text-[#EE4330]"
+          className="h-8 px-3 rounded-full bg-white text-xs font-bold text-[#7E6857] hover:text-[#F04E3E]"
         >
           Clear
         </button>
@@ -187,8 +187,8 @@ export default function MyGroceriesPage() {
         />
       </section>
 
-      {/* Bottom Input + Quick Veggie Picker + Basket List on Cream Tabletop */}
-      <section className="flex-1 min-h-0 bg-[#FCF9F1] px-4 pt-2 pb-5 flex flex-col gap-3 z-20">
+      {/* Bottom Input + Quick Picker + Basket List on Cream Tabletop */}
+      <section className="flex-1 min-h-0 bg-[#FCF9F1] px-4 pt-2 pb-3 flex flex-col gap-2.5 z-20">
         {/* Input Form */}
         <form onSubmit={handleSubmit} className="flex items-center gap-2">
           <input
@@ -196,26 +196,26 @@ export default function MyGroceriesPage() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="Add an item (e.g. chicken, beef, tomato...)"
-            className="flex-1 h-11 rounded-full bg-white border-2 border-[#E5C9B5] px-4 text-sm font-medium text-[#5D4232] placeholder:text-[#A58E7D] focus:outline-none focus:border-[#4CD462]"
+            className="flex-1 h-10 rounded-full bg-white px-4 text-sm font-medium text-[#1B2B22] placeholder:text-[#A58E7D] focus:outline-none focus:ring-2 focus:ring-[#249A47]"
           />
           <button
             type="submit"
-            className="h-11 px-5 rounded-full bg-[#4CD462] hover:bg-[#3CC052] active:scale-[0.98] text-white text-sm font-bold shrink-0"
+            className="h-10 px-5 rounded-full bg-[#249A47] hover:bg-[#1D823B] active:scale-[0.98] text-white text-sm font-bold shrink-0"
           >
             Add
           </button>
         </form>
 
-        {/* Quick-Add Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        {/* Quick-Add Chips with Enlarged Food Friends */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           {QUICK_VEGGIES.map((v) => (
             <button
               key={v.name}
               type="button"
               onClick={() => addIngredient(v.name, v.kind)}
-              className="shrink-0 h-8 pl-1.5 pr-3 rounded-full bg-white border border-[#EAD9CA] hover:border-[#4CD462] flex items-center gap-1 text-xs font-bold text-[#5D4232]"
+              className="shrink-0 h-10 pl-1.5 pr-3.5 rounded-full bg-white hover:bg-[#E5F6E8] flex items-center gap-1.5 text-xs font-bold text-[#1B2B22] transition-colors"
             >
-              <FoodCharacter kind={v.kind} mood="happy" className="w-6 h-6" />
+              <FoodCharacter kind={v.kind} mood="happy" className="w-8 h-8" />
               <span>{v.name}</span>
             </button>
           ))}
@@ -224,29 +224,29 @@ export default function MyGroceriesPage() {
         {/* Basket Items List */}
         <div className="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-0.5">
           {items.length === 0 ? (
-            <div className="rounded-2xl bg-white border-2 border-dashed border-[#E5C9B5] p-6 text-center">
-              <p className="text-sm font-bold text-[#5D4232]">Your red basket is empty</p>
+            <div className="rounded-3xl bg-white p-6 text-center">
+              <p className="text-sm font-bold text-[#1B2B22]">Your red basket is empty</p>
               <p className="text-xs text-[#7E6857] mt-1">
-                Type an item above or tap a quick veggie chip to add it
+                Type an item above or tap a quick food chip to add it
               </p>
             </div>
           ) : (
             items.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center gap-3 rounded-2xl bg-white border-[1.5px] border-[#EAD9CA] px-3 py-2"
+                className="flex items-center gap-3 rounded-3xl bg-white px-3.5 py-2"
               >
-                <div className="w-10 h-10 rounded-xl bg-[#FFF7DF] flex items-center justify-center shrink-0">
+                <div className="w-15 h-15 rounded-2xl bg-[#FFF7DF]/80 flex items-center justify-center shrink-0">
                   {item.kind === "custom" ? (
-                    <span className="text-xs font-extrabold text-[#EE4330]">Item</span>
+                    <span className="text-xs font-extrabold text-[#F04E3E]">Item</span>
                   ) : (
-                    <FoodCharacter kind={item.kind} mood="happy" className="w-9 h-9" />
+                    <FoodCharacter kind={item.kind} mood="happy" className="w-14 h-14" />
                   )}
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-extrabold text-[#5D4232] truncate">{item.name}</p>
-                  <p className="text-xs text-[#7E6857]">In red basket × {item.quantity}</p>
+                  <p className="text-sm font-extrabold text-[#1B2B22] truncate">{item.name}</p>
+                  <p className="text-xs text-[#7E6857]">In basket × {item.quantity}</p>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -258,14 +258,14 @@ export default function MyGroceriesPage() {
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-5 text-center text-sm font-extrabold text-[#5D4232]">
+                  <span className="w-5 text-center text-sm font-extrabold text-[#1B2B22]">
                     {item.quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleStep(item.id, 1)}
                     aria-label={`Increase ${item.name}`}
-                    className="w-7 h-7 rounded-full bg-[#E9F9EC] text-[#359E47] flex items-center justify-center"
+                    className="w-7 h-7 rounded-full bg-[#E5F6E8] text-[#249A47] flex items-center justify-center"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -273,7 +273,7 @@ export default function MyGroceriesPage() {
                     type="button"
                     onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
                     aria-label={`Remove ${item.name}`}
-                    className="w-7 h-7 rounded-full text-[#A58E7D] hover:text-[#EE4330] flex items-center justify-center"
+                    className="w-7 h-7 rounded-full text-[#A58E7D] hover:text-[#F04E3E] flex items-center justify-center"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -283,10 +283,10 @@ export default function MyGroceriesPage() {
           )}
         </div>
         {/* Next Page CTA: Auto Shelf Life */}
-        <div className="pt-1">
+        <div className="pt-0.5 shrink-0">
           <Link
             href="/shelf-life"
-            className="w-full h-11 rounded-full bg-[#4CD462] hover:bg-[#3CC052] active:scale-[0.98] transition-all text-white text-sm font-bold flex items-center justify-center gap-1.5"
+            className="w-full h-11 rounded-full bg-[#249A47] hover:bg-[#1D823B] active:scale-[0.98] transition-all text-white text-sm font-bold flex items-center justify-center gap-1.5"
           >
             <span>Next: Check Shelf Life</span>
             <ArrowRight className="w-4 h-4" />

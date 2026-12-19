@@ -22,7 +22,14 @@ export type FoodCategory = "Vegetables" | "Fruits" | "Dairy & Eggs";
 
 export type FridgeShelf = "Top Shelf" | "Middle Shelf" | "Crisper" | "Door";
 
-export type MoodExpression = "happy" | "surprised" | "pout" | "cheeky" | "smile";
+export type MoodExpression =
+  | "happy"
+  | "surprised"
+  | "pout"
+  | "cheeky"
+  | "smile"
+  | "worried"
+  | "sad";
 
 export interface FridgeItem {
   id: string;

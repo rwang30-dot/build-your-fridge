@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { AppChromeShell } from "@/components/BottomNav";
 import "./globals.css";
 
-const caveatBrush = localFont({
-  src: "../../public/fonts/caveat-brush.woff2",
-  variable: "--font-hand-brush",
-  weight: "400",
+const fredoka = localFont({
+  src: "../../public/fonts/fredoka-latin.woff2",
+  variable: "--font-fredoka",
+  weight: "400 700",
   display: "swap",
 });
 
-const caveatPen = localFont({
-  src: "../../public/fonts/caveat-500.woff2",
-  variable: "--font-hand-pen",
-  weight: "500",
+const nunito = localFont({
+  src: "../../public/fonts/nunito-latin.woff2",
+  variable: "--font-nunito",
+  weight: "400 800",
   display: "swap",
 });
 
@@ -36,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${caveatBrush.variable} ${caveatPen.variable}`}>
+    <html lang="en" className={`${fredoka.variable} ${nunito.variable}`}>
       <body className="h-dvh w-full overflow-hidden bg-[#FBF8F1] sm:bg-[#EDE4D4] text-[#1B2B22] antialiased sm:flex sm:flex-col sm:items-center sm:justify-center sm:p-4">
         {/* Desktop iPhone 390x844 Frame; fills exact mobile viewport edge-to-edge on actual iPhone */}
         <div className="relative w-full h-dvh sm:w-[390px] sm:h-[min(844px,calc(100dvh-56px))] sm:rounded-[48px] sm:border-[10px] sm:border-[#1E2421] sm:shadow-2xl sm:ring-2 sm:ring-[#D7CCB8] bg-[#FBF8F1] flex flex-col overflow-hidden transform-gpu">
@@ -58,19 +59,17 @@ export default function RootLayout({
           {/* Mobile Safari Top Safe Area Spacer */}
           <div className="sm:hidden shrink-0 h-[env(safe-area-inset-top)] bg-[#FBF8F1]" />
 
-          {/* Main Bounded iPhone Screen Content */}
-          <div className="relative flex-1 min-h-0 w-full flex flex-col overflow-hidden transform-gpu">
-            {children}
-          </div>
+          {/* Main Bounded iPhone Screen Content + Persistent Bottom Navigation */}
+          <AppChromeShell>{children}</AppChromeShell>
 
           {/* Desktop iPhone Home Indicator / Mobile Safari Bottom Safe Area */}
           <div
-            className="hidden sm:flex shrink-0 h-5 items-center justify-center bg-[#FBF8F1] select-none pointer-events-none z-50"
+            className="hidden sm:flex shrink-0 h-5 items-center justify-center bg-[#FFFDF8] select-none pointer-events-none z-50"
             aria-hidden="true"
           >
-            <div className="w-28 h-1 rounded-full bg-[#1B2B22]/25" />
+            <div className="w-28 h-1 rounded-full bg-[#1B2B22]/20" />
           </div>
-          <div className="sm:hidden shrink-0 h-[env(safe-area-inset-bottom)] bg-[#FBF8F1]" />
+          <div className="sm:hidden shrink-0 h-[env(safe-area-inset-bottom)] bg-[#FFFDF8]" />
         </div>
 
         {/* Subtle Desktop Caption */}

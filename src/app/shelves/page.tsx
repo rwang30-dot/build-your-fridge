@@ -4,18 +4,15 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   ChefHat,
-  Edit3,
-  Heart,
   Minus,
+  MoreHorizontal,
   Plus,
   ShoppingBasket,
-  Sparkles,
   Sun,
-  Award,
+  Trash2,
 } from "lucide-react";
 import { FoodCharacterKind } from "@/types/fridge";
 import { FoodCharacter } from "@/components/FoodCharacter";
@@ -59,50 +56,58 @@ const SHELF_SECTIONS: Array<{
   tier: FreshnessTier;
   title: string;
   subtitle: string;
-  badgeClass: string;
+  dotColor: string;
+  accentText: string;
   emptyHint: string;
   isCrisper?: boolean;
 }> = [
   {
     tier: "soon",
-    title: "Top Shelf · Eat First",
-    subtitle: "0–3d left",
-    badgeClass: "bg-[#FDECEB] text-[#D93C27] border-[#F5C5C0]",
-    emptyHint: "Nothing expiring soon — nice!",
+    title: "Top Shelf",
+    subtitle: "Eat first · 0–3d",
+    dotColor: "#F04E3E",
+    accentText: "#D93C27",
+    emptyHint: "Nothing expiring soon",
   },
   {
     tier: "week",
-    title: "Middle Shelf · This Week",
-    subtitle: "4–7d left",
-    badgeClass: "bg-[#FFF4DF] text-[#B96D09] border-[#F4D9A2]",
-    emptyHint: "No items queued for this week",
+    title: "Middle Shelf",
+    subtitle: "This week · 4–7d",
+    dotColor: "#F2A922",
+    accentText: "#A66208",
+    emptyHint: "Nothing queued for this week",
   },
   {
     tier: "fresh",
-    title: "Crisper Drawer · Super Fresh",
-    subtitle: "8d+ left",
-    badgeClass: "bg-[#EBF9ED] text-[#2B7C3A] border-[#B3E8BC]",
-    emptyHint: "Add hardy veggies to stock the crisper",
+    title: "Crisper Drawer",
+    subtitle: "Super fresh · 8d+",
+    dotColor: "#249A47",
+    accentText: "#249A47",
+    emptyHint: "Add hardy veggies to fill drawer",
     isCrisper: true,
   },
 ];
 
-function ShelfItemCard({
+function ShelfItemSlot({
   item,
   picked,
-  editing,
+  menuOpen,
   onTogglePick,
-  onToggleEdit,
+  onToggleMenu,
+  onCloseMenu,
   onAdjustDay,
   onEatOne,
+  onRemove,
 }: {
   item: FridgeShelfItem;
   picked: boolean;
-  editing: boolean;
+  menuOpen: boolean;
   onTogglePick: () => void;
-  onToggleEdit: () => void;
+  onToggleMenu: () => void;
+  onCloseMenu: () => void;
   onAdjustDay: (delta: number) => void;
   onEatOne: () => void;
+  onRemove: () => void;
 }) {
   const { freshness } = item;
   const daysText =
@@ -110,98 +115,129 @@ function ShelfItemCard({
       ? "Set?"
       : item.daysLeft === 0
       ? "Today!"
-      : `${item.daysLeft}d`;
+      : `${item.daysLeft}d left`;
 
   return (
     <div
-      className={`rounded-2xl border-2 p-2 transition-all relative ${
-        picked
-          ? "bg-[#F1FBF3] border-[#4CD462] ring-2 ring-[#4CD462]/25"
-          : "bg-[#FFFDF9] border-[#E8D5C5] hover:border-[#CCA387]"
+      className={`relative rounded-3xl px-2 pt-2 pb-2.5 transition-all ${
+        picked ? "bg-[#E6F8E9]/90 ring-2 ring-[#4CD462]" : "hover:bg-white/45"
       }`}
     >
-      {/* Multi-select Cook Today indicator + Edit trigger */}
-      <div className="flex items-center justify-between gap-1 mb-0.5">
+      {/* Top Corners: Subtle Pick/Qty Tag (Left) + Three-Dot Menu Trigger (Right) */}
+      <div className="flex items-center justify-between px-0.5">
+        {picked ? (
+          <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#249A47] text-white text-[10px] font-bold">
+            <Check className="w-2.5 h-2.5" />
+            Picked
+          </span>
+        ) : item.quantity > 1 ? (
+          <span className="text-[11px] font-extrabold text-[#7E6857]">
+            ×{item.quantity}
+          </span>
+        ) : (
+          <span className="w-4" />
+        )}
+
         <button
           type="button"
-          onClick={onTogglePick}
-          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-[10px] font-extrabold transition-colors ${
-            picked
-              ? "bg-[#4CD462] border-[#4CD462] text-white"
-              : "bg-[#FFF7DF] border-[#E5C9B5] text-[#7E6857]"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleMenu();
+          }}
+          aria-label={`More actions for ${item.name}`}
+          aria-expanded={menuOpen}
+          className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+            menuOpen
+              ? "bg-[#1B2B22] text-white"
+              : "text-[#7E6857] hover:bg-white/80"
           }`}
         >
-          {picked ? <Check className="w-2.5 h-2.5" /> : null}
-          {picked ? "Picked" : `×${item.quantity}`}
+          <MoreHorizontal className="w-4 h-4" />
         </button>
-
-        <div className="flex items-center gap-1">
-          <span
-            className="px-1.5 py-0.5 rounded-full border text-[10px] font-extrabold"
-            style={{
-              backgroundColor: freshness.badgeBg,
-              color: freshness.badgeText,
-              borderColor: freshness.badgeBorder,
-            }}
-          >
-            {daysText}
-          </span>
-          <button
-            type="button"
-            onClick={onToggleEdit}
-            aria-label={`Adjust ${item.name}`}
-            className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-              editing
-                ? "bg-[#5D4232] border-[#5D4232] text-white"
-                : "bg-[#FFFDF7] border-[#E5C9B5] text-[#8E7462]"
-            }`}
-          >
-            <Edit3 className="w-2.5 h-2.5" />
-          </button>
-        </div>
       </div>
 
+      {/* Upper-Right Three-Dot Popover Menu */}
+      {menuOpen && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute right-1 top-9 z-40 w-40 rounded-2xl bg-[#FFFDF8] shadow-lg ring-1 ring-[#E4D5C1] p-2 space-y-1.5 animate-pop"
+        >
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[10px] font-bold text-[#7E6857]">Shelf life</span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onAdjustDay(-1)}
+                aria-label={`Decrease shelf life for ${item.name}`}
+                className="w-6 h-6 rounded-full bg-[#FCE7E3] text-[#D93C27] flex items-center justify-center"
+              >
+                <Minus className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onAdjustDay(1)}
+                aria-label={`Increase shelf life for ${item.name}`}
+                className="w-6 h-6 rounded-full bg-[#E5F6E8] text-[#249A47] flex items-center justify-center"
+              >
+                <Plus className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              onEatOne();
+              onCloseMenu();
+            }}
+            className="w-full px-2.5 py-1.5 rounded-xl bg-[#FBF8F1] hover:bg-[#E5F6E8] text-left text-xs font-bold text-[#1B2B22] transition-colors"
+          >
+            Used 1 ({item.quantity} left)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onRemove();
+              onCloseMenu();
+            }}
+            className="w-full px-2.5 py-1.5 rounded-xl hover:bg-[#FCE7E3] text-left text-xs font-bold text-[#D93C27] inline-flex items-center gap-1.5 transition-colors"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Remove
+          </button>
+        </div>
+      )}
+
+      {/* Main Visual Focus: Enlarged Expressive Food Character */}
       <button
         type="button"
         onClick={onTogglePick}
         aria-pressed={picked}
-        className="w-full text-left flex flex-col items-center gap-1"
+        className="w-full flex flex-col items-center text-center pt-0.5"
       >
-        <div className="pt-0.5">
+        <div className="transition-transform active:scale-95">
           {item.kind === "custom" ? (
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF7DF] border border-[#E5C9B5] flex items-center justify-center text-xs font-extrabold text-[#EE4330]">
-              {item.name.slice(0, 4)}
+            <div className="w-20 h-20 rounded-full bg-[#FFF7DF] flex items-center justify-center text-sm font-extrabold text-[#F04E3E]">
+              {item.name.slice(0, 5)}
             </div>
           ) : (
             <FoodCharacter
               kind={item.kind}
               mood={freshness.mood}
-              className="w-14 h-14"
+              className="w-22 h-22"
             />
           )}
         </div>
 
-        <p className="w-full text-center text-xs font-extrabold text-[#5D4232] truncate">
+        <p className="w-full text-[13px] font-extrabold text-[#1B2B22] truncate mt-0.5">
           {item.name}
         </p>
 
-        {/* Freshness HP Bar (Health Bar) */}
-        <div className="w-full space-y-0.5">
-          <div className="flex items-center justify-between text-[10px] font-extrabold leading-none">
-            <span
-              className="inline-flex items-center gap-0.5"
-              style={{ color: freshness.badgeText }}
-            >
-              <Heart className="w-2.5 h-2.5 fill-current" />
-              HP
-            </span>
-            <span style={{ color: freshness.badgeText }}>
-              {item.daysLeft === null ? "??%" : `${freshness.hpPercent}%`}
-            </span>
-          </div>
-
+        {/* Simplified Clean HP Bar & Expiry Indicator */}
+        <div className="w-full max-w-[116px] mt-1 space-y-1">
           <div
-            className="relative h-2.5 w-full rounded-full overflow-hidden border border-[#DEC7B4]"
+            className="h-2 w-full rounded-full overflow-hidden"
             style={{ backgroundColor: freshness.barBg }}
             role="progressbar"
             aria-label={`${item.name} freshness ${freshness.hpPercent}%`}
@@ -216,48 +252,15 @@ function ShelfItemCard({
                 backgroundColor: freshness.barColor,
               }}
             />
-            {/* Subtle RPG bar segments */}
-            <div className="absolute inset-0 grid grid-cols-4 pointer-events-none">
-              <div className="border-r border-white/45" />
-              <div className="border-r border-white/45" />
-              <div className="border-r border-white/45" />
-              <div />
-            </div>
           </div>
+          <p
+            className="text-[11px] font-bold leading-none"
+            style={{ color: freshness.badgeText }}
+          >
+            {daysText}
+          </p>
         </div>
       </button>
-
-      {/* Quick Actions when edit icon is toggled */}
-      {editing && (
-        <div className="mt-2 pt-1.5 border-t border-[#F0E1D4] flex items-center justify-between gap-1 animate-pop">
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onAdjustDay(-1)}
-              aria-label={`Decrease shelf life for ${item.name}`}
-              className="w-6 h-6 rounded-full bg-[#FFF1EB] border border-[#F5C5C0] text-[#D93C27] flex items-center justify-center"
-            >
-              <Minus className="w-3 h-3" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onAdjustDay(1)}
-              aria-label={`Increase shelf life for ${item.name}`}
-              className="w-6 h-6 rounded-full bg-[#EBF9ED] border border-[#B3E8BC] text-[#2B7C3A] flex items-center justify-center"
-            >
-              <Plus className="w-3 h-3" />
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={onEatOne}
-            className="h-6 px-2 rounded-full bg-[#4CD462] text-white text-[10px] font-extrabold flex items-center gap-0.5"
-          >
-            <Check className="w-2.5 h-2.5" />
-            Ate 1
-          </button>
-        </div>
-      )}
     </div>
   );
 }
@@ -270,7 +273,7 @@ export default function FridgeShelvesPage() {
   >({});
   const [fridgeColorId, setFridgeColorId] = useState(INITIAL_DRESSUP_STATE.color);
   const [pickedIds, setPickedIds] = useState<string[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -361,14 +364,20 @@ export default function FridgeShelvesPage() {
         .map((b) => (b.id === item.id ? { ...b, quantity: b.quantity - 1 } : b))
         .filter((b) => b.quantity > 0)
     );
-    setToast(`Used 1 ${item.name}!`);
+    setToast(`Used 1 ${item.name}`);
     if (item.quantity <= 1) {
-      setEditingId(null);
       setPickedIds((prev) => prev.filter((id) => id !== item.id));
     }
   };
 
+  const handleRemoveItem = (item: FridgeShelfItem) => {
+    setBasket((prev) => prev.filter((b) => b.id !== item.id));
+    setPickedIds((prev) => prev.filter((id) => id !== item.id));
+    setToast(`Removed ${item.name}`);
+  };
+
   const togglePickForCooking = (id: string) => {
+    setOpenMenuId(null);
     setToast(null);
     setPickedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -382,7 +391,7 @@ export default function FridgeShelvesPage() {
       .map((i) => i.id);
     const chosen = urgent.length > 0 ? urgent : items.slice(0, 2).map((i) => i.id);
     setPickedIds(chosen);
-    setToast(`Picked ${chosen.length} for today!`);
+    setToast(`Picked ${chosen.length} urgent`);
   };
 
   const pickedItems = useMemo(
@@ -392,7 +401,7 @@ export default function FridgeShelvesPage() {
 
   const handleGenerateRecipe = () => {
     if (pickedItems.length === 0) {
-      setToast("Pick at least 1 ingredient first!");
+      setToast("Tap ingredients to pick!");
       return;
     }
     const payload: SelectedCookIngredient[] = pickedItems.map((i) => ({
@@ -424,7 +433,7 @@ export default function FridgeShelvesPage() {
       }
     });
     setOverrides(nextOverrides);
-    setToast("1 day passed — HP bars updated!");
+    setToast("1 day passed");
   };
 
   const avgHp = useMemo(() => {
@@ -445,134 +454,105 @@ export default function FridgeShelvesPage() {
   }, [rescueEligibleItems]);
 
   return (
-    <div className="tile-wall-bg flex-1 flex flex-col h-full min-h-0 text-[#5D4232] overflow-hidden">
-      {/* Header */}
-      <header className="px-4 pt-4 pb-2 flex items-center justify-between z-20">
-        <Link
-          href="/shelf-life"
-          aria-label="Back to Shelf Life"
-          className="w-9 h-9 rounded-full bg-[#FFFDF7] border-[1.5px] border-[#DFC1AA] flex items-center justify-center text-[#5D4232] hover:border-[#4CD462]"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </Link>
-
-        <div className="text-center">
-          <h1 className="font-hand-brush text-[33px] leading-none text-[#4CD462]">
-            Fridge Shelves
+    <div
+      onClick={() => openMenuId && setOpenMenuId(null)}
+      className="tile-wall-bg flex-1 flex flex-col h-full min-h-0 text-[#1B2B22] overflow-hidden"
+    >
+      {/* Airy Top Header */}
+      <header className="px-5 pt-3.5 pb-1.5 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#1B2B22] leading-none">
+            My Fridge
           </h1>
-          <p className="font-hand-pen text-[15px] leading-none text-[#7E6857] mt-0.5">
-            grouped by expiry &amp; freshness HP
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handlePassOneDay}
-          title="Simulate 1 day passing"
-          className="h-9 px-2.5 rounded-full bg-[#FFFDF7] border-[1.5px] border-[#DFC1AA] text-xs font-bold text-[#C97810] hover:border-[#F2A922] flex items-center gap-1"
-        >
-          <Sun className="w-3.5 h-3.5" />
-          +1 Day
-        </button>
-      </header>
-
-      {/* Overall Fridge HP Strip */}
-      <div className="px-4 pb-2 flex items-center gap-2 z-10">
-        <div className="flex-1 rounded-full bg-[#FFFDF7]/95 border border-[#DFC1AA] px-3 py-1.5 flex items-center gap-2">
-          <span className="text-xs font-extrabold text-[#5D4232] shrink-0">
-            Fridge HP
-          </span>
-          <div className="flex-1 h-2.5 rounded-full bg-[#F2E7DC] overflow-hidden border border-[#DFC1AA]">
-            <div
-              className="h-full rounded-full transition-all duration-300"
-              style={{
-                width: `${avgHp}%`,
-                backgroundColor:
-                  avgHp >= 65 ? "#4CD462" : avgHp >= 38 ? "#F2A922" : "#EE4330",
-              }}
-            />
+          <div className="mt-1 flex items-center gap-2">
+            <div className="w-20 h-2 rounded-full bg-white/90 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{
+                  width: `${avgHp}%`,
+                  backgroundColor:
+                    avgHp >= 65 ? "#249A47" : avgHp >= 38 ? "#F2A922" : "#F04E3E",
+                }}
+              />
+            </div>
+            <span className="text-[11px] font-bold text-[#5C6B62]">
+              {avgHp}% fresh
+            </span>
           </div>
-          <span className="text-xs font-extrabold text-[#2B7C3A] shrink-0">
-            {avgHp}%
-          </span>
         </div>
 
-        {toast && (
+        <div className="flex items-center gap-1.5">
+          {toast && (
+            <span className="px-2.5 py-1 rounded-full bg-[#E5F6E8] text-[11px] font-bold text-[#249A47] animate-pop">
+              {toast}
+            </span>
+          )}
           <button
             type="button"
-            onClick={() => setToast(null)}
-            className="shrink-0 h-8 px-2.5 rounded-full bg-[#EBF9ED] border border-[#4CD462] text-xs font-bold text-[#2B7C3A] animate-pop"
+            onClick={handlePassOneDay}
+            title="Simulate 1 day passing"
+            className="h-8 px-3 rounded-full bg-white/90 text-xs font-bold text-[#B96D09] hover:bg-white inline-flex items-center gap-1 transition-colors"
           >
-            {toast}
+            <Sun className="w-3.5 h-3.5" />
+            +1 Day
           </button>
-        )}
-      </div>
+        </div>
+      </header>
 
-      {/* Food Rescue Entrance (below Fridge HP bar, above fridge shelves) */}
-      <div className="px-4 pb-2 z-10">
-        <div className="rounded-2xl bg-[#FFFDF7] border-2 border-[#F5C5C0] px-3 py-2 flex items-center gap-2.5">
-          <div className="w-11 h-11 rounded-xl bg-[#FFF1EB] flex items-center justify-center shrink-0">
-            <FoodCharacter
-              kind={rescueLeadKind}
-              mood={rescueEligibleItems.length > 0 ? "pout" : "happy"}
-              className="w-10 h-10"
-            />
-          </div>
+      {/* Clean Borderless Food Rescue Nudge */}
+      <div className="px-4 pb-2 shrink-0">
+        <Link
+          href="/rescue"
+          className="rounded-3xl bg-[#FFF0EB]/95 px-3.5 py-2 flex items-center gap-2.5 hover:bg-[#FCE7E3] transition-colors"
+        >
+          <FoodCharacter
+            kind={rescueLeadKind}
+            mood={rescueEligibleItems.length > 0 ? "sad" : "happy"}
+            className="w-13 h-13 shrink-0"
+          />
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-extrabold text-[#5D4232] leading-tight">
-              {rescueEligibleItems.length === 1
+            <p className="font-display text-sm font-bold text-[#1B2B22] leading-tight">
+              {rescueEligibleItems.length === 0
+                ? "All friends are fresh!"
+                : rescueEligibleItems.length === 1
                 ? "1 friend needs help!"
                 : `${rescueEligibleItems.length} friends need help!`}
             </p>
-            <p className="text-[11px] font-medium text-[#7E6857] truncate mt-0.5">
+            <p className="text-xs font-semibold text-[#7E6857] truncate">
               Use them before they expire.
             </p>
           </div>
-          <Link
-            href="/rescue"
-            className="shrink-0 h-8 px-3 rounded-full bg-[#F04E3E] hover:bg-[#D93C27] text-white text-xs font-extrabold inline-flex items-center gap-1 transition-colors"
-          >
-            <span>Rescue Food</span>
+          <span className="shrink-0 h-8 px-3 rounded-full bg-[#F04E3E] text-white text-xs font-bold inline-flex items-center gap-1">
+            Rescue
             <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+          </span>
+        </Link>
       </div>
 
-      {/* Visual Open Cartoon Refrigerator Cabinet */}
-      <main className="flex-1 min-h-0 px-3 pb-3 flex flex-col z-20">
+      {/* Illustrated Refrigerator Cabinet Interior */}
+      <main className="flex-1 min-h-0 px-3.5 pb-2 flex flex-col">
         <div
-          className="flex-1 min-h-0 rounded-[30px] border-[3px] p-2.5 pb-3 flex flex-col relative overflow-hidden"
+          className="flex-1 min-h-0 rounded-[32px] p-2.5 flex flex-col relative overflow-hidden"
           style={{
             backgroundColor: fridgeTheme.body,
-            borderColor: fridgeTheme.border,
           }}
         >
-          {/* Open Door Edge Accent on Right */}
-          <div
-            className="absolute top-3 bottom-3 right-0 w-2 rounded-l-full opacity-60 pointer-events-none"
-            style={{ backgroundColor: fridgeTheme.handle }}
-          />
-
           {/* Inner Chilled Cavity */}
           <div
-            className="flex-1 min-h-0 rounded-[22px] border-2 px-2.5 pt-2 pb-2.5 flex flex-col gap-2 overflow-y-auto no-scrollbar"
+            className="flex-1 min-h-0 rounded-[24px] px-3 pt-2.5 pb-3 flex flex-col gap-4 overflow-y-auto no-scrollbar"
             style={{
               backgroundColor: fridgeTheme.inner,
-              borderColor: fridgeTheme.border,
             }}
           >
-            {/* Top Fridge Dome Light & Cook Prompt */}
-            <div className="flex items-center justify-between px-1 shrink-0 gap-2">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-[#9DE7AB] shrink-0" />
-                <span className="text-[11px] font-bold text-[#8E7462] truncate">
-                  Tap veggies to cook today
-                </span>
-              </div>
+            {/* Subtle Prompt Strip inside Fridge */}
+            <div className="flex items-center justify-between px-0.5 shrink-0">
+              <span className="text-xs font-bold text-[#7E6857]">
+                Tap food to cook · ⋯ to edit
+              </span>
               <button
                 type="button"
                 onClick={handlePickExpiring}
-                className="shrink-0 px-2 py-0.5 rounded-full bg-[#FFF7DF] border border-[#E5CF7A] text-[10px] font-extrabold text-[#B96D09] hover:border-[#F2A922]"
+                className="text-xs font-extrabold text-[#D93C27] hover:underline"
               >
                 Pick Expiring
               </button>
@@ -580,18 +560,19 @@ export default function FridgeShelvesPage() {
 
             {items.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center p-4">
-                <p className="text-base font-extrabold text-[#5D4232]">
-                  Your fridge shelves are empty!
+                <FoodCharacter kind="tomato" mood="worried" className="w-24 h-24" />
+                <p className="font-display text-lg font-bold text-[#1B2B22] mt-2">
+                  Your fridge is empty!
                 </p>
-                <p className="text-xs text-[#7E6857] mt-1">
-                  Go fill your red basket with fresh veggies first.
+                <p className="text-xs text-[#5C6B62] mt-1">
+                  Add veggies, fruits, or meats to your red basket.
                 </p>
                 <Link
                   href="/groceries"
-                  className="mt-3 h-10 px-5 rounded-full bg-[#4CD462] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  className="mt-3 h-10 px-5 rounded-full bg-[#249A47] text-white text-xs font-bold inline-flex items-center gap-1.5"
                 >
                   <ShoppingBasket className="w-4 h-4" />
-                  Fill My Basket
+                  Fill Basket
                 </Link>
               </div>
             ) : (
@@ -602,68 +583,64 @@ export default function FridgeShelvesPage() {
                     key={section.tier}
                     className={
                       section.isCrisper
-                        ? "rounded-2xl border-2 p-2.5 flex flex-col gap-2"
-                        : "flex flex-col gap-2"
-                    }
-                    style={
-                      section.isCrisper
-                        ? {
-                            backgroundColor: "#EBF9EE",
-                            borderColor: "#9FDCAF",
-                          }
-                        : undefined
+                        ? "rounded-3xl bg-[#EAF8ED] px-2.5 pt-2.5 pb-3 flex flex-col gap-2"
+                        : "flex flex-col gap-1.5"
                     }
                   >
-                    {/* Shelf Tier Label */}
-                    <div className="flex items-center justify-between gap-2 px-0.5">
+                    {/* Borderless Clean Section Header */}
+                    <div className="flex items-baseline justify-between px-1">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: section.dotColor }}
+                        />
+                        <h2 className="font-display text-[15px] font-bold text-[#1B2B22]">
+                          {section.title}
+                        </h2>
+                      </div>
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-extrabold ${section.badgeClass}`}
+                        className="text-[11px] font-bold"
+                        style={{ color: section.accentText }}
                       >
-                        {section.title}
-                      </span>
-                      <span className="text-xs font-bold text-[#8E7462]">
-                        {shelfItems.length}{" "}
-                        {shelfItems.length === 1 ? "item" : "items"} ·{" "}
                         {section.subtitle}
                       </span>
                     </div>
 
-                    {/* Items Sitting on This Shelf */}
+                    {/* Large Food Friends Sitting Directly on the Shelf */}
                     {shelfItems.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-[#DEC7B4] bg-white/60 py-2.5 px-3 text-center text-xs font-semibold text-[#8E7462]">
+                      <p className="py-3 text-center text-xs font-semibold text-[#8E8172]">
                         {section.emptyHint}
-                      </div>
+                      </p>
                     ) : (
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-1.5">
                         {shelfItems.map((item) => (
-                          <ShelfItemCard
+                          <ShelfItemSlot
                             key={item.id}
                             item={item}
                             picked={pickedIds.includes(item.id)}
-                            editing={editingId === item.id}
+                            menuOpen={openMenuId === item.id}
                             onTogglePick={() => togglePickForCooking(item.id)}
-                            onToggleEdit={() =>
-                              setEditingId((prev) =>
+                            onToggleMenu={() =>
+                              setOpenMenuId((prev) =>
                                 prev === item.id ? null : item.id
                               )
                             }
+                            onCloseMenu={() => setOpenMenuId(null)}
                             onAdjustDay={(delta) => adjustItemDays(item, delta)}
                             onEatOne={() => handleEatOne(item)}
+                            onRemove={() => handleRemoveItem(item)}
                           />
                         ))}
                       </div>
                     )}
 
-                    {/* Physical Fridge Shelf Board / Crisper Handle */}
+                    {/* Physical Shelf Board or Crisper Handle */}
                     {section.isCrisper ? (
-                      <div className="mx-auto w-20 h-2 rounded-full bg-[#B9E8C4] border border-[#84CD96]" />
+                      <div className="mx-auto mt-1 w-20 h-1.5 rounded-full bg-[#A8DFB5]" />
                     ) : (
                       <div
-                        className="h-2.5 w-full rounded-full border"
-                        style={{
-                          backgroundColor: fridgeTheme.shelf,
-                          borderColor: fridgeTheme.border,
-                        }}
+                        className="h-3 w-full rounded-full mt-0.5"
+                        style={{ backgroundColor: fridgeTheme.shelf }}
                       />
                     )}
                   </section>
@@ -672,69 +649,27 @@ export default function FridgeShelvesPage() {
             )}
           </div>
 
-          {/* Selected Cook Today Tray + Generate Recipe CTA */}
-          <div className="pt-2 space-y-2">
-            {pickedItems.length > 0 && (
-              <div className="rounded-2xl bg-[#FFFDF7]/95 border border-[#DFC1AA] px-2.5 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar animate-pop">
-                <span className="text-[11px] font-extrabold text-[#359E47] shrink-0">
-                  Cook today:
-                </span>
-                {pickedItems.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => togglePickForCooking(p.id)}
-                    className="shrink-0 px-2 py-0.5 rounded-full bg-[#EBF9ED] border border-[#B3E8BC] text-[11px] font-bold text-[#2B7C3A]"
-                  >
-                    {p.name} ×
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="flex items-center gap-2">
-              <Link
-                href="/groceries"
-                title="Add Groceries"
-                aria-label="Add Groceries"
-                className="w-10 h-10 shrink-0 rounded-full bg-[#FFFDF7] border-[1.5px] border-[#DFC1AA] text-[#EE4330] flex items-center justify-center"
-              >
-                <ShoppingBasket className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/fridge"
-                title="Dress Up Fridge"
-                aria-label="Dress Up Fridge"
-                className="w-10 h-10 shrink-0 rounded-full bg-[#FFFDF7] border-[1.5px] border-[#DFC1AA] text-[#5D4232] flex items-center justify-center"
-              >
-                <Sparkles className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/streak"
-                title="Fresh Streak Rewards"
-                aria-label="Fresh Streak Rewards"
-                className="w-10 h-10 shrink-0 rounded-full bg-[#FFFDF7] border-[1.5px] border-[#DFC1AA] text-[#F04E3E] flex items-center justify-center"
-              >
-                <Award className="w-4 h-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={handleGenerateRecipe}
-                className={`flex-1 h-10 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
-                  pickedItems.length > 0
-                    ? "bg-[#4CD462] hover:bg-[#3CC052] text-white active:scale-[0.98]"
-                    : "bg-[#E6F5E8] border-[1.5px] border-[#9CDFA6] text-[#2B7C3A]"
-                }`}
-              >
-                <ChefHat className="w-4 h-4" />
-                <span>
-                  {pickedItems.length > 0
-                    ? `Generate Recipe (${pickedItems.length})`
-                    : "Pick Veggies to Cook"}
-                </span>
-                {pickedItems.length > 0 && <ArrowRight className="w-3.5 h-3.5" />}
-              </button>
-            </div>
+          {/* Generate Recipe Action Bar */}
+          <div className="pt-2 px-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleGenerateRecipe}
+              className={`w-full h-11 rounded-full text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                pickedItems.length > 0
+                  ? "bg-[#249A47] hover:bg-[#1D823B] active:scale-[0.98] text-white"
+                  : "bg-white text-[#249A47]"
+              }`}
+            >
+              <ChefHat className="w-4 h-4" />
+              <span>
+                {pickedItems.length > 0
+                  ? `Cook with ${pickedItems.length} Pick${
+                      pickedItems.length > 1 ? "s" : ""
+                    }`
+                  : "Pick Ingredients to Cook"}
+              </span>
+              {pickedItems.length > 0 && <ArrowRight className="w-4 h-4" />}
+            </button>
           </div>
         </div>
       </main>

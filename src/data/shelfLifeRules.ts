@@ -1,3 +1,5 @@
+import { MoodExpression } from "@/types/fridge";
+
 export interface ShelfLifeEstimate {
   known: boolean;
   days: number | null;
@@ -15,7 +17,7 @@ export interface FreshnessMeta {
   badgeText: string;
   badgeBorder: string;
   label: string;
-  mood: "happy" | "cheeky" | "pout" | "surprised";
+  mood: MoodExpression;
 }
 
 /** Whether an ingredient is approaching expiration and still within a safe rescue window (1–3 days). */
@@ -56,7 +58,7 @@ export function getFreshnessMeta(daysLeft: number | null): FreshnessMeta {
       badgeText: "#D93C27",
       badgeBorder: "#F5C5C0",
       label: daysLeft <= 0 ? "Past Est." : "Eat First",
-      mood: daysLeft <= 1 ? "surprised" : "pout",
+      mood: daysLeft <= 1 ? "sad" : "worried",
     };
   }
 
@@ -71,7 +73,7 @@ export function getFreshnessMeta(daysLeft: number | null): FreshnessMeta {
       badgeText: "#B96D09",
       badgeBorder: "#F4D9A2",
       label: "This Week",
-      mood: "cheeky",
+      mood: "smile",
     };
   }
 

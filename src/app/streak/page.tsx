@@ -131,8 +131,8 @@ export default function FreshStreakPage() {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto px-5 pt-2 pb-24 space-y-4">
-        {/* Hero Heading & Happy Celebrating Food Characters */}
+      <main className="flex-1 overflow-y-auto px-5 pt-2 pb-4 space-y-4">
+        {/* Hero Heading & Enlarged Happy Celebrating Food Characters */}
         <section className="rounded-[28px] bg-[#FBF8F1]/95 p-4 text-center space-y-2 relative overflow-hidden">
           {/* Decorative Flat-Vector Stars */}
           <svg
@@ -159,15 +159,15 @@ export default function FreshStreakPage() {
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#249A47]">
             7-Day Zero-Waste Adventure
           </p>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#1B2B22]">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#1B2B22]">
             Fresh Streak
           </h1>
 
-          {/* Happy Food Characters Celebrating Progress */}
+          {/* Enlarged Happy Food Characters Celebrating Progress */}
           <div className="flex items-end justify-center gap-2 pt-1">
-            <FoodCharacter kind="carrot" mood="cheeky" className="w-12 h-12 -rotate-6" />
-            <FoodCharacter kind="tomato" mood="happy" className="w-14 h-14 -translate-y-1" />
-            <FoodCharacter kind="broccoli" mood="happy" className="w-13 h-13 rotate-6" />
+            <FoodCharacter kind="carrot" mood="cheeky" className="w-16 h-16 -rotate-6" />
+            <FoodCharacter kind="tomato" mood="happy" className="w-20 h-20 -translate-y-1" />
+            <FoodCharacter kind="broccoli" mood="happy" className="w-17 h-17 rotate-6" />
           </div>
 
           <p className="text-xs text-[#5C6B62] leading-snug">
@@ -514,17 +514,17 @@ export default function FreshStreakPage() {
         </section>
       </main>
 
-      {/* Bottom Sticky Action: Decorate My Fridge */}
-      <footer className="absolute bottom-0 inset-x-0 bg-[#FBF8F1]/95 px-5 py-3.5 flex items-center gap-2 z-20">
+      {/* Bottom Action anchored cleanly above BottomNav */}
+      <footer className="shrink-0 bg-[#FBF8F1]/95 px-5 py-3 flex items-center gap-2 z-20">
         <Link
           href="/recipes"
-          className="h-12 px-4 rounded-full bg-white text-xs font-bold text-[#1B2B22] flex items-center justify-center"
+          className="h-11 px-4 rounded-full bg-white text-xs font-bold text-[#1B2B22] flex items-center justify-center"
         >
           Recipes
         </Link>
         <Link
           href="/fridge?tab=magnets"
-          className="flex-1 h-12 rounded-full bg-[#249A47] hover:bg-[#1D823B] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+          className="font-display flex-1 h-11 rounded-full bg-[#249A47] hover:bg-[#1D823B] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors"
         >
           <Sticker className="w-4 h-4" />
           <span>Decorate My Fridge</span>

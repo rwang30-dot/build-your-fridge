@@ -24,6 +24,7 @@ import {
 import { CookingTutorialModal } from "@/components/CookingTutorialModal";
 import { CookingGameStage } from "@/components/CookingGameStage";
 import { ChopVeggiesGame } from "@/components/ChopVeggiesGame";
+import { useHideBottomNav } from "@/components/BottomNav";
 import {
   GeneratedRecipe,
   generateRecipesForIngredients,
@@ -56,6 +57,9 @@ export default function CookStepsPage() {
     Record<string, number>
   >({});
   const [confirmedDone, setConfirmedDone] = useState(false);
+
+  // Hide persistent bottom navigation during interactive mini-games and tutorials
+  useHideBottomNav(mode === "play" || chopMiniGameOpen || tutorialStepIdx !== null);
 
   useEffect(() => {
     try {
@@ -210,7 +214,7 @@ export default function CookStepsPage() {
           <p className="text-[11px] font-semibold text-[#249A47] uppercase tracking-wider">
             Step-by-Step Cooking
           </p>
-          <h1 className="text-base font-bold tracking-tight text-[#1B2B22] truncate">
+          <h1 className="font-display text-lg font-bold tracking-tight text-[#1B2B22] truncate">
             {activeRecipe.title}
           </h1>
         </div>
@@ -252,7 +256,7 @@ export default function CookStepsPage() {
       </div>
 
       {/* Scrollable Steps Body */}
-      <main className="flex-1 overflow-y-auto px-5 pt-2 pb-24 space-y-3.5">
+      <main className="flex-1 overflow-y-auto px-5 pt-2 pb-4 space-y-3.5">
         {confirmedDone && (
           <div className="rounded-3xl bg-[#E5F6E8] p-3.5 flex items-center justify-between gap-2 animate-pop">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -396,18 +400,18 @@ export default function CookStepsPage() {
         </div>
       </main>
 
-      {/* Bottom Action Bar */}
-      <footer className="absolute bottom-0 inset-x-0 bg-[#FBF8F1]/95 px-5 py-3.5 flex items-center gap-2 z-20">
+      {/* Bottom Action Bar anchored cleanly above BottomNav */}
+      <footer className="shrink-0 bg-[#FBF8F1] px-5 py-3 flex items-center gap-2 z-20">
         <Link
           href="/recipes"
-          className="h-12 px-4 rounded-full bg-white text-xs font-bold text-[#1B2B22] flex items-center justify-center"
+          className="h-11 px-4 rounded-full bg-white text-xs font-bold text-[#1B2B22] flex items-center justify-center"
         >
           Back
         </Link>
         <button
           type="button"
           onClick={openInventoryReview}
-          className="flex-1 h-12 rounded-full bg-[#249A47] hover:bg-[#1D823B] active:scale-[0.99] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all"
+          className="font-display flex-1 h-11 rounded-full bg-[#249A47] hover:bg-[#1D823B] active:scale-[0.99] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all"
         >
           <Check className="w-4 h-4" />
           <span>Done Cooking! Update Fridge</span>

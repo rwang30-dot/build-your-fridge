@@ -123,12 +123,12 @@ export function ScanItemModal({ onClose, onAddMagnet }: ScanItemModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[430px] rounded-t-[28px] bg-[#FCF9F1] border-t-2 border-x-2 border-[#DFC1AA] p-5 pb-8 space-y-4"
+        className="w-full max-w-[430px] rounded-t-[28px] bg-[#FCF9F1] p-5 pb-6 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-hand-brush text-[28px] leading-none text-[#4CD462]">
+            <h2 className="font-display text-2xl font-bold leading-none text-[#249A47]">
               Scan to Decorate
             </h2>
             <p className="text-xs text-[#7D6654] mt-1">
@@ -139,7 +139,7 @@ export function ScanItemModal({ onClose, onAddMagnet }: ScanItemModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close scanner"
-            className="w-9 h-9 rounded-full bg-white border border-[#DFC1AA] flex items-center justify-center text-[#5D4232]"
+            className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-[#5D4232]"
           >
             <X className="w-4 h-4" />
           </button>

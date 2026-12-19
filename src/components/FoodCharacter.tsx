@@ -12,38 +12,77 @@ interface FaceProps {
 }
 
 export function SimpleFace({ cx, cy, scale = 1, mood = "smile", tilt = 0 }: FaceProps) {
-  const transform = `translate(${cx}, ${cy}) rotate(${tilt}) scale(${scale})`;
+  const transform = `translate(${cx}, ${cy}) rotate(${tilt}) scale(${scale * 1.14})`;
 
   return (
     <g transform={transform} fill="none" stroke="#181818" strokeLinecap="round" strokeLinejoin="round">
+      {/* Expressive Eyebrows for Worried / Sad states */}
+      {(mood === "worried" || mood === "sad" || mood === "pout") && (
+        <>
+          <path d="M -9 -8 Q -6 -10 -3 -7" strokeWidth="1.9" />
+          <path d="M 3 -7 Q 6 -10 9 -8" strokeWidth="1.9" />
+        </>
+      )}
+
+      {/* Soft Rosy Cheeks for Happy / Smile / Cheeky */}
+      {(mood === "happy" || mood === "smile" || mood === "cheeky") && (
+        <>
+          <ellipse cx="-10" cy="3.5" rx="2.6" ry="1.6" fill="#F48A82" fillOpacity="0.55" stroke="none" />
+          <ellipse cx="10" cy="3.5" rx="2.6" ry="1.6" fill="#F48A82" fillOpacity="0.55" stroke="none" />
+        </>
+      )}
+
       {/* Eyes */}
       {mood === "cheeky" ? (
         <>
-          <path d="M -8 -3 L -4 -1 L -8 1" strokeWidth="2.3" />
-          <line x1="6" y1="-4" x2="6" y2="1" strokeWidth="2.4" />
+          <path d="M -8.5 -3 L -4 -0.5 L -8.5 2" strokeWidth="2.4" />
+          <circle cx="6.2" cy="-1.5" r="2.2" fill="#181818" stroke="none" />
+          <circle cx="6.8" cy="-2.2" r="0.7" fill="#FFFFFF" stroke="none" />
+        </>
+      ) : mood === "sad" || mood === "pout" ? (
+        <>
+          <circle cx="-6" cy="-1.5" r="2.3" fill="#181818" stroke="none" />
+          <circle cx="-6.6" cy="-2.3" r="0.8" fill="#FFFFFF" stroke="none" />
+          <circle cx="6" cy="-1.5" r="2.3" fill="#181818" stroke="none" />
+          <circle cx="5.4" cy="-2.3" r="0.8" fill="#FFFFFF" stroke="none" />
+          {/* Little worried teardrop */}
+          <path d="M -8.5 2.5 Q -10.5 5.5 -8.5 6.8 Q -6.5 5.5 -8.5 2.5 Z" fill="#6EC1F8" stroke="none" />
+        </>
+      ) : mood === "worried" ? (
+        <>
+          <ellipse cx="-6" cy="-1.5" rx="2" ry="2.6" fill="#181818" stroke="none" />
+          <circle cx="-6.5" cy="-2.3" r="0.7" fill="#FFFFFF" stroke="none" />
+          <ellipse cx="6" cy="-1.5" rx="2" ry="2.6" fill="#181818" stroke="none" />
+          <circle cx="5.5" cy="-2.3" r="0.7" fill="#FFFFFF" stroke="none" />
         </>
       ) : (
         <>
-          <line x1="-6" y1="-4" x2="-6" y2="1" strokeWidth="2.4" />
-          <line x1="6" y1="-4" x2="6" y2="1" strokeWidth="2.4" />
+          <line x1="-6" y1="-4.2" x2="-6" y2="1.2" strokeWidth="2.6" />
+          <line x1="6" y1="-4.2" x2="6" y2="1.2" strokeWidth="2.6" />
         </>
       )}
 
       {/* Mouth */}
       {mood === "happy" && (
-        <path d="M -6 5 Q 0 13 6 5 Z" strokeWidth="2.2" fill="none" />
+        <>
+          <path d="M -6.5 4.8 Q 0 13.5 6.5 4.8 Z" strokeWidth="2.2" fill="#181818" />
+          <path d="M -3.5 8.5 Q 0 11.5 3.5 8.5" stroke="#FF8B82" strokeWidth="2.2" />
+        </>
       )}
       {mood === "smile" && (
-        <path d="M -6 5 Q 0 11 6 5" strokeWidth="2.2" />
+        <path d="M -6 5 Q 0 11.5 6 5" strokeWidth="2.4" />
       )}
       {mood === "surprised" && (
-        <ellipse cx="0" cy="8.5" rx="4.2" ry="5.5" strokeWidth="2.2" />
+        <ellipse cx="0" cy="8.2" rx="4.2" ry="5.2" strokeWidth="2.3" fill="#181818" fillOpacity="0.1" />
       )}
-      {mood === "pout" && (
-        <path d="M -4.5 9 Q 0 4.5 4.5 9" strokeWidth="2.2" />
+      {mood === "worried" && (
+        <path d="M -6.5 8 Q -3 5.2 0 8 Q 3 5.2 6.5 8" strokeWidth="2.3" />
+      )}
+      {(mood === "sad" || mood === "pout") && (
+        <path d="M -5.5 9.5 Q 0 4 5.5 9.5" strokeWidth="2.4" />
       )}
       {mood === "cheeky" && (
-        <path d="M -5 5.5 Q 1 10 7 4.5" strokeWidth="2.2" />
+        <path d="M -5 5.2 Q 1 10.5 7 4.2" strokeWidth="2.3" />
       )}
     </g>
   );
